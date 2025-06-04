@@ -1,0 +1,4 @@
+[submodule "src/um7_certo"]
+	path = src/um7_certo
+	url = https://github.com/ros-drivers/um7/
+	branch = ros2
