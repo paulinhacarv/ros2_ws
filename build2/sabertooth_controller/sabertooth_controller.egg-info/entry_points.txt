@@ -1,0 +1,6 @@
+[console_scripts]
+controlador_motor = sabertooth_controller.controlador_motor:main
+publish_cmd_vel = sabertooth_controller.publish_cmd_vel:main
+sabertooth_node = sabertooth_controller.sabertooth_node:main
+teleop_cmd_vel = sabertooth_controller.teleop_cmd_vel:main
+

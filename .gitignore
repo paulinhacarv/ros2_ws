@@ -1,0 +1,12 @@
+
+# Ignored folders
+build/
+install/
+log/
+
+# Arquivos temporários de Python
+*.pyc
+__pycache__/
+
+# Arquivos do VSCode (se usar)
+.vscode/

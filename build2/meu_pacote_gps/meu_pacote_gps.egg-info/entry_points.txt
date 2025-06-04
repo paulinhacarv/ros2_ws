@@ -1,0 +1,3 @@
+[console_scripts]
+gps_node = meu_pacote_gps.gps_node:main
+

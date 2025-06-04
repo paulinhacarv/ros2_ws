@@ -1,0 +1,2 @@
+# Hashes of file build rules.
+9193b19e1db1593cdaa8fdbff69d5742 CMakeFiles/depthai_descriptions_uninstall

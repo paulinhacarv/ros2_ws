@@ -1,0 +1,17 @@
+{
+  "package_name": "depthai_ros_msgs",
+  "non_idl_tuples": [
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/AutoFocusCtrl.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/HandLandmark.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/HandLandmarkArray.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/ImuWithMagneticField.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/TrackedFeature.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/TrackedFeatures.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/SpatialDetection.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/SpatialDetectionArray.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/TrackDetection2D.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:msg/TrackDetection2DArray.msg",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:srv/TriggerNamed.srv",
+    "/home/lasi/ros2_ws/src/depthai-ros/depthai_ros_msgs:srv/NormalizedImageCrop.srv"
+  ]
+}

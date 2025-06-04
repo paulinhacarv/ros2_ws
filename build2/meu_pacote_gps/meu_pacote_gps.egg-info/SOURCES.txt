@@ -1,0 +1,16 @@
+package.xml
+setup.cfg
+setup.py
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/PKG-INFO
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/SOURCES.txt
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/dependency_links.txt
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/entry_points.txt
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/requires.txt
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/top_level.txt
+../../build/meu_pacote_gps/meu_pacote_gps.egg-info/zip-safe
+meu_pacote_gps/__init__.py
+meu_pacote_gps/gps_node.py
+resource/meu_pacote_gps
+test/test_copyright.py
+test/test_flake8.py
+test/test_pep257.py
