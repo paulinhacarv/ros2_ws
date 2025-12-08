@@ -12,7 +12,7 @@ class GPSNode(Node):
         self.publisher_ = self.create_publisher(NavSatFix, '/gps/fix', 10)
 
         # Porta serial do GPS
-        self.gps_serial = serial.Serial("/dev/ttyAMA1", baudrate=9600, timeout=1)
+        self.gps_serial = serial.Serial("/dev/ttyTHS1", baudrate=9600, timeout=1)
 
         self.get_logger().info("Esperando fix do GPS...")
 
@@ -25,7 +25,7 @@ class GPSNode(Node):
 
             if line.startswith("$GPGGA"):
                 msg_nmea = pynmea2.parse(line)
-
+                print(msg_nmea.timestamp)
                 if msg_nmea.gps_qual and int(msg_nmea.gps_qual) > 0:
                     navsat_msg = NavSatFix()
                     navsat_msg.latitude = msg_nmea.latitude
@@ -40,7 +40,7 @@ class GPSNode(Node):
                     )
                 else:
                     self.get_logger().warn("Sem fix... procurando satélites.")
-                    self.publish_.publish(navsat_msg)
+                    #self.publisher_.publish(navsat_msg)
 
         except pynmea2.ParseError as e:
             self.get_logger().error(f"Parse error: {e}")

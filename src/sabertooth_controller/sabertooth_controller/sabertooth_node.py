@@ -8,7 +8,7 @@ class SabertoothNode(Node):
         super().__init__('sabertooth_controller')
         
         # Configura UART
-        self.ser = serial.Serial('/dev/serial0', baudrate=9600, timeout=1)
+        self.ser = serial.Serial('/dev/ttyTHS1', baudrate=9600, timeout=1)
         self.sabertooth_address = 128
 
         # Assina o tópico cmd_vel

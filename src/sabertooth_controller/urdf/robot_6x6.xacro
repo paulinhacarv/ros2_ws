@@ -1,0 +1,141 @@
+<!--Executar o codigo com: 
+    ros2 run xacro xacro robot_6x6.xacro > robot_6x6.urdf
+-->
+<?xml version="1.0"?>
+<!--
+  XACRO template para robô 6x6 diferencial (3 rodas por lado).
+  - Inclui links para base, 6 rodas, sensores (IMU e GPS mount)
+  - Parâmetros configuráveis: `wheel_radius`, `wheel_width`, `wheel_base`, `track_width`, `chassis_length`, masses
+  - Joints do tipo continuous para rodas (espera-se que o controlador publique `joint_states` ou que um controlador substitua)
+  Uso: `ros2 run xacro xacro /path/to/robot_6x6.xacro > robot_6x6.urdf`
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="robot_6x6">
+
+  <!-- Parameters -->
+  <xacro:property name="prefix" value=""/>
+  <xacro:property name="wheel_radius" value="0.15"/>
+  <xacro:property name="wheel_width" value="0.1"/>
+  <xacro:property name="track_width" value="0.57"/> <!-- distancia lateral entre medias das rodas -->
+  <xacro:property name="wheel_base" value="0.75"/>   <!-- distancia entre eixos frontal/tras -->
+  <xacro:property name="chassis_length" value="0.92"/>
+  <xacro:property name="chassis_width" value="0.42"/>
+  <xacro:property name="chassis_height" value="0.2"/>
+  <xacro:property name="mass_chassis" value="60.0"/>
+  <xacro:property name="mass_wheel" value="1.0"/>
+
+  <!-- Utility macros -->
+  <xacro:macro name="wheel" params="name x y z">
+    <link name="${prefix}${name}_wheel_link">
+      <inertial>
+        <mass value="${mass_wheel}"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.002"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+        <material name="black">
+          <color rgba="0.05 0.05 0.05 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}${name}_wheel_joint" type="continuous">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}${name}_wheel_link"/>
+      <origin xyz="${x} ${y} ${z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- Base/chassis -->
+  <link name="${prefix}base_link">
+    <inertial>
+      <mass value="${mass_chassis}"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.5"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 ${chassis_height/2.0}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+      <material name="blue">
+        <color rgba="0.1 0.3 0.8 1.0"/>
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 ${chassis_height/2.0}" rpy="0 0 0"/>
+      <geometry>
+        <box size="${chassis_length} ${chassis_width} ${chassis_height}"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- IMU mount (placed near center of robot, attached to base_link) -->
+  <link name="${prefix}imu_link">
+    <visual>
+      <origin xyz="0 0 ${chassis_height+0.03}" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.04 0.04 0.02"/>
+      </geometry>
+    </visual>
+  </link>
+  <joint name="${prefix}imu_joint" type="fixed">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}imu_link"/>
+    <origin xyz="0 0 ${chassis_height+0.03}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- GPS mount -->
+  <link name="${prefix}gps_link">
+    <visual>
+      <origin xyz="0 ${chassis_width/2.0 + 0.03} ${chassis_height+0.02}" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.02" length="0.02"/>
+      </geometry>
+    </visual>
+  </link>
+  <joint name="${prefix}gps_joint" type="fixed">
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}gps_link"/>
+    <origin xyz="0 ${chassis_width/2.0 + 0.03} ${chassis_height+0.02}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- Define six wheels positions: left/right, front/mid/rear -->
+  <!-- Coordinates: x forward, y left, z down from base_link origin at center of chassis top -->
+  <!-- We'll place wheels at z = 0 (assume center of wheel at chassis bottom) -->
+  <xacro:property name="z_wheel" value="0.0"/>
+
+  <!-- Front axle (x = +wheel_base/2) -->
+  <xacro:wheel name="left_front"  x="${wheel_base/2.0}"  y="${track_width/2.0}"  z="${z_wheel}"/>
+  <xacro:wheel name="right_front" x="${wheel_base/2.0}"  y="${-track_width/2.0}" z="${z_wheel}"/>
+
+  <!-- Middle axle (x = 0) -->
+  <xacro:property name="middle_wheel_drop" value="0.01"/> 
+  <xacro:wheel name="left_middle"  x="0.0"  y="${track_width/2.0}"  z="${z_wheel - middle_wheel_drop}"/>
+  <xacro:wheel name="right_middle" x="0.0"  y="${-track_width/2.0}" z="${z_wheel - middle_wheel_drop}"/>
+
+
+  <!-- Rear axle (x = -wheel_base/2) -->
+  <xacro:wheel name="left_rear"  x="${-wheel_base/2.0}"  y="${track_width/2.0}"  z="${z_wheel}"/>
+  <xacro:wheel name="right_rear" x="${-wheel_base/2.0}"  y="${-track_width/2.0}" z="${z_wheel}"/>
+
+  <!-- Optional differential drive joint hints (no plugin here) -->
+  <!-- It's expected the base controller publishes joint_states for wheel joints or an odom publisher publishes `/odom` and TF odom->base_link -->
+
+  <!-- Sensors/Transmission placeholders -->
+  <!-- Add transmissions if using ros_control / gazebo plugins -->
+
+  <!-- Provide a simple robot_state_publisher-friendly joint list comment -->
+  <!-- Example usage in launch: start `robot_state_publisher` with `robot_description` set to this XACRO -->
+
+</robot>

@@ -1,0 +1,68 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 30.0
+    sensor_timeout: 1.0
+    two_d_mode: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+    publish_tf: true
+    publish_acceleration: false
+
+    #  Sensors input
+    # The order of the boolean values in the _config arrays corresponds to the state vector:
+        # Posição (X, Y, Z)
+        # Orientação (Roll, Pitch, Yaw)
+        # Velocidade Linear (VX, VY, VZ)
+        # Velocidade Angular (VRoll, VPitch, VYaw)
+        # Aceleração Linear (AX, AY, AZ)
+
+    # IMU (expected topic: /imu/data -> sensor_msgs/Imu)
+    imu0: /imu/data
+    imu0_config: [false, false, false,  
+                  true,  true,  true,  
+                  false, false, false, 
+                  false, false, true, 
+                  true, false, false]
+    
+    imu0_differential: false
+    imu0_remove_gravitational_acceleration: true
+
+    # Wheel odometry (optional) - if you later add a /odom publisher from encoders
+    odom0: /gps/odom
+    odom0_config: [true,  true,  false, 
+                  false, false, false,  
+                  false, false, false, 
+                  false, false, false, 
+                  false, false, false]
+    
+    odom0_differential: false
+    
+    # GPS (NavSatFix) requires `navsat_transform_node` to convert to ENU pose before feeding EKF.
+    # If you have navsat_transform_node publishing to /gps/odom (nav_msgs/Odometry), point gps0 to that topic
+    # gps0: /gps/odom
+    # gps0_config: [true,  true,  false, false, false, false,  false, false, false, false, false, false, false, false, false]
+    # ---------------------------------------------------------
+    # Configuração do Tradutor GPS -> Metros
+    # ---------------------------------------------------------
+    
+    # Process noise covariances (tune as needed)
+    process_noise_covariance: [0.05, 0, 0, 0, 0, 0,  0, 0.05, 0, 0, 0, 0,  0, 0, 0.05]
+
+    # Measurement noise covariance can be specified per sensor if needed
+
+    # Use the following to set initial pose (optional)
+    # initial_state: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+navsat_transform:
+      ros__parameters:
+        frequency: 30.0
+        magnetic_declination_radians: 0.0  # Ajusta para a tua cidade (procura "magnetic declination [tua cidade]")
+        yaw_offset: 0.0                    # Se a tua IMU não aponta para Norte quando lê 0, ajusta aqui
+        zero_altitude: true
+        broadcast_utm_transform: true
+        publish_filtered_gps: true
+        use_odometry_yaw: false
+        wait_for_datum: false
+    
