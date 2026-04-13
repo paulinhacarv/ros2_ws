@@ -21,6 +21,7 @@ setup(
     entry_points={
         'console_scripts': [
             'controller = my_robot_controller.controller:main',
+            'controller2 = my_robot_controller.controller2:main',
         ],
     },
 )
