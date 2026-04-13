@@ -3,7 +3,7 @@ from rclpy.node import Node
 from vision_msgs.msg import Detection2DArray
 from geometry_msgs.msg import Twist
 
-class MyRobotController2(Node):
+class MyRobotController(Node):
 
     def __init__(self):
         super().__init__('my_robot_controller')
@@ -19,12 +19,22 @@ class MyRobotController2(Node):
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
 
         self.linear_speed = 0.2
-        self.person_detected = False
+        self.person_detected = True
 
         self.get_logger().info("Controller iniciado")
 
+        #parametros da imagem 
+        self.image_wedth = 280 #largura da imagem
+        self.center_tolerance = 40  #Margem de erro para a pessoa continuar o centro
+        self.angular_gain = 0.006  # o quanto ele vai girar
+
+        self.target_size = 150 #Tamanho maximo que a bbox pode ter para nao parar
+        self.size_tolerance = 5 #margem de erro dessa tamanho
+
     def detection_callback(self, msg):
         encontrou_objeto = False
+        self.person_x = None  #posicao da pessoa e relacao ao eixo x
+        self.person_size = None #tamanho da bbox da pessoa
 
         for detection in msg.detections:
 
@@ -46,6 +56,8 @@ class MyRobotController2(Node):
             
             if score > 0.4 and int(label) == 15:
                 encontrou_objeto = True
+                self.person_x = detection.bbox.center.position.x
+                self.person_size = detection.bbox.size_x
                 break
             
 
@@ -54,13 +66,37 @@ class MyRobotController2(Node):
 
     def control_robot(self):
         cmd = Twist()
+       
+        if self.person_detected and self.person_x is not None and self.person_size is not None:
+            image_center = self.image_wedth/2
+            error = self.person_x - image_center
 
-        if self.person_detected:
-            self.get_logger().info("ANDANDO ")
-            cmd.linear.x = self.linear_speed
+            self.get_logger().info(f"Erro:{error}")
+            
+            erro_dist = self.target_size - self.person_size
+
+            if erro_dist <= 0:
+                cmd.linear.x = 0.0
+                cmd.angular.z = 0.0
+            
+            else:
+
+                if abs(error) > self.center_tolerance:
+                    cmd.angular.z = self.angular_gain * error
+                    cmd.linear.x = 0.0
+                    self.get_logger().info("Centralizando")
+                    
+
+                else:
+                    cmd.linear.x = self.linear_speed
+                    cmd.angular.z = 0.0
+                    self.get_logger().info("ANDANDO ")
+
+
         else:
             self.get_logger().info("PARANDO ")
             cmd.linear.x = 0.0
+            cmd.linear.z = 0.0
 
         self.cmd_pub.publish(cmd)
 
@@ -68,7 +104,7 @@ class MyRobotController2(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    node = MyRobotController2()
+    node = MyRobotController()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()

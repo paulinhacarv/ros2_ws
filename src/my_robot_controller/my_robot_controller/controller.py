@@ -63,8 +63,7 @@ class MyRobotController(Node):
 
         self.cmd_pub.publish(cmd)
 
-    def image_callback(self, msg):
-        self.get_logger().info(f"largura:{msg.width}, Altura:{msg.height}")
+  
 
 def main(args=None):
     rclpy.init(args=args)
