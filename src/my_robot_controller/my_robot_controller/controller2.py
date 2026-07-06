@@ -23,10 +23,13 @@ class MyRobotController(Node):
 
         self.get_logger().info("Controller iniciado")
 
+ 
+
         #parametros da imagem 
         self.image_wedth = 280 #largura da imagem
         self.center_tolerance = 40  #Margem de erro para a pessoa continuar o centro
-        self.angular_gain = 0.006  # o quanto ele vai girar
+        self.angular_gain = 0.004  # o quanto ele vai girar
+        self.linear_gain = 0.005
 
         self.target_size = 150 #Tamanho maximo que a bbox pode ter para nao parar
         self.size_tolerance = 5 #margem de erro dessa tamanho
@@ -59,7 +62,6 @@ class MyRobotController(Node):
                 self.person_x = detection.bbox.center.position.x
                 self.person_size = detection.bbox.size_x
                 break
-            
 
         self.person_detected = encontrou_objeto
         self.control_robot()
@@ -75,23 +77,29 @@ class MyRobotController(Node):
             
             erro_dist = self.target_size - self.person_size
 
-            if erro_dist <= 0:
-                cmd.linear.x = 0.0
-                cmd.angular.z = 0.0
+         #   if erro_dist <= 0:
+          #      cmd.linear.x = 0.0
+           #     cmd.angular.z = 0.0
             
-            else:
-
-                if abs(error) > self.center_tolerance:
-                    cmd.angular.z = self.angular_gain * error
-                    cmd.linear.x = 0.0
-                    self.get_logger().info("Centralizando")
+ #           else:
+#
+ #               if abs(error) > self.center_tolerance:
+  #                  cmd.angular.z = self.angular_gain * error
+   #                 cmd.linear.x = 0.0
+    #                self.get_logger().info("Centralizando")
                     
 
-                else:
-                    cmd.linear.x = self.linear_speed
-                    cmd.angular.z = 0.0
-                    self.get_logger().info("ANDANDO ")
+      #          else:
+       #             cmd.linear.x = self.linear_speed
+        #            cmd.angular.z = 0.0
+         #           self.get_logger().info("ANDANDO ")
 
+            cmd.angular.z = - self.angular_gain * error
+
+            cmd.linear.x = self.linear_gain * erro_dist
+
+            cmd.linear.x = max(min(cmd.linear.x,0.25),0.0)
+            cmd.angular.z = max(min(cmd.angular.z,0.6),-0.6)
 
         else:
             self.get_logger().info("PARANDO ")
