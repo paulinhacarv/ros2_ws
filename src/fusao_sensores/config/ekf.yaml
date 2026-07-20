@@ -1,0 +1,59 @@
+# config/ekf.yaml
+ekf_local:
+  ros__parameters:
+    frequency: 30.0
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: odom
+
+    # Configuração do IMU (Lendo Velocidade Angular Z / Yaw)
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, true, # Yaw
+                  false, false, false,
+                  false, false, true, # Yaw Velocity
+                  false, false, false]
+    
+    # Odometria Visual da sua câmera (Posição X, Y e Velocidade Linear X)
+    odom0: /camera/odom 
+    odom0_config: [true,  true,  false,
+                   false, false, false,
+                   true,  false, false,
+                   false, false, false,
+                   false, false, false]
+
+ekf_global:
+  ros__parameters:
+    frequency: 10.0
+    two_d_mode: true
+    publish_tf: true
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_link
+    world_frame: map # A diferença é que a referência mundial agora é o mapa!
+
+    # Repetimos o IMU e a Câmera do local...
+    imu0: /imu/data
+    imu0_config: [false, false, false, false, false, true, false, false, false, false, false, true, false, false, false]
+    odom0: /camera/odom 
+    odom0_config: [true, true, false, false, false, false, true, false, false, false, false, false, false, false, false]
+    
+    # ...E ADICIONAMOS O GPS (convertido para X, Y pelo navsat_transform)
+    odom1: /odometry/gps
+    odom1_config: [true,  true,  false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+
+navsat_transform:
+  ros__parameters:
+    frequency: 10.0
+    magnetic_declination_radians: -0.36 # MUITO IMPORTANTE: Ajuste para a declinação magnética da sua cidade (ex: São Carlos é aprox -20 graus / -0.36 rad)
+    yaw_offset: 1.5707963 # Offset dependendo de como o IMU está montado em relação ao norte
+    zero_altitude: true
+    publish_filtered_gps: true
+    use_odometry_yaw: false
