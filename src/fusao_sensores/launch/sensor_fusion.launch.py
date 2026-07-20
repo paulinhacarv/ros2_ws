@@ -5,8 +5,7 @@ from launch import LaunchDescription
 from launch_ros.actions import Node
 
 def generate_launch_description():
-    # Substitua 'meu_pacote_robo' pelo nome real do seu pacote ROS2
-    pkg_share = get_package_share_directory('meu_pacote_robo')
+    pkg_share = get_package_share_directory('fusao_sensores')  # nome real do pacote
     ekf_config_path = os.path.join(pkg_share, 'config', 'ekf.yaml')
 
     ekf_local_node = Node(
@@ -34,11 +33,11 @@ def generate_launch_description():
         output='screen',
         parameters=[ekf_config_path],
         remappings=[
-            ('imu', '/imu/data'),
-            ('gps/fix', '/gps/fix'), # Nome do tópico que seu GPS publica
+            ('imu/data', '/imu/data'),
+            ('gps/fix', '/gps/fix'),
+            ('odometry/filtered', 'odometry/local'),   # <-- faltava essa linha
             ('gps/filtered', 'gps/filtered'),
             ('odometry/gps', 'odometry/gps'),
-            ('odometry/filtered', 'odometry/global')
         ]
     )
 
