@@ -18,6 +18,8 @@ setup(
             'publish_cmd_vel = sabertooth_controller.publish_cmd_vel:main',
             'teleop_cmd_vel = sabertooth_controller.teleop_cmd_vel:main',
             'controlador_motor = sabertooth_controller.controlador_motor:main',
+            'cmd_vel_mux = sabertooth_controller.cmd_vel_mux:main',
+            'radio_control_node = sabertooth_controller.radio_control_node:main',
         ],
     },
 )

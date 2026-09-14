@@ -1,0 +1,72 @@
+# Uso:
+#   Jetson (hardware real):  docker compose --profile jetson up -d
+#   Local  (teste):          docker compose --profile local  up -d
+#
+# Para interagir com o teleop após subir:
+#   docker attach teleop   (Ctrl+P, Ctrl+Q para desanexar sem parar)
+
+x-ros-base: &ros-base
+  build:
+    context: ..                   # ros2_ws/ como raiz de contexto
+    dockerfile: docker/Dockerfile
+    args:
+      BASE_IMAGE: ${BASE_IMAGE:-ros:humble}
+      ROS_DISTRO: ${ROS_DISTRO:-humble}
+  environment:
+    ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+  # host networking: todos os containers compartilham a interface do host,
+  # o que facilita a comunicação DDS entre nós ROS2
+  network_mode: host
+
+services:
+
+  # ── Multiplexador — necessário em ambos os ambientes ─────────────
+  mux:
+    <<: *ros-base
+    container_name: cmd_vel_mux
+    command: ros2 run sabertooth_controller cmd_vel_mux
+    restart: unless-stopped
+    profiles: [jetson, local]
+
+  # ── Nós com hardware real (somente Jetson) ────────────────────────
+
+  radio_control:
+    <<: *ros-base
+    container_name: radio_control_node
+    command: >
+      ros2 run sabertooth_controller radio_control_node
+      --ros-args -p port:=${ARDUINO_PORT:-/dev/ttyACM0}
+    devices:
+      - ${ARDUINO_PORT:-/dev/ttyACM0}:${ARDUINO_PORT:-/dev/ttyACM0}
+    restart: unless-stopped
+    profiles: [jetson]
+
+  sabertooth:
+    <<: *ros-base
+    container_name: sabertooth_node
+    command: ros2 run sabertooth_controller sabertooth_node
+    devices:
+      - ${SABERTOOTH_PORT:-/dev/serial0}:${SABERTOOTH_PORT:-/dev/serial0}
+    restart: unless-stopped
+    profiles: [jetson]
+
+  gps:
+    <<: *ros-base
+    container_name: gps_node
+    command: ros2 run meu_pacote_gps gps_node
+    devices:
+      - ${GPS_PORT:-/dev/ttyAMA1}:${GPS_PORT:-/dev/ttyAMA1}
+    restart: unless-stopped
+    profiles: [jetson]
+
+  # ── Nós de teste local (sem hardware) ────────────────────────────
+
+  # Teleop interativo: após `docker compose up`, anexe com `docker attach teleop`
+  teleop:
+    <<: *ros-base
+    container_name: teleop
+    command: ros2 run sabertooth_controller teleop_cmd_vel
+    stdin_open: true
+    tty: true
+    restart: "no"
+    profiles: [local]

@@ -7,7 +7,7 @@ import time
 class TeleopCmdVel(Node):
     def __init__(self):
         super().__init__('teleop_cmd_vel')
-        self.publisher_ = self.create_publisher(Twist, 'cmd_vel', 10)
+        self.publisher_ = self.create_publisher(Twist, '/teleop/cmd_vel', 10)
         self.twist = Twist()
 
     def send_twist(self):
